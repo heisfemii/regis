@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {listWatches,addWatch,updateWatch,deleteWatch,uploadImage,colorsOf,cover} from '../services/watches';
-import {setMarketing,watchOrders,watchUsers,listAdminIds,confirmOrder,setStage,stageOf,cancelOrder} from '../services/orders';import {LABEL} from '../components/Tracker';import {auth} from '../services/firebase';
+import {watchOrders,watchUsers,listAdminIds,confirmOrder,setStage,stageOf,cancelOrder} from '../services/orders';import {LABEL} from '../components/Tracker';import {auth} from '../services/firebase';
 import {useToast} from '../context/ToastContext';import {naira,fmtDate,normalizePhone,validPhone,fmtPhone} from '../services/config';import {TEMPLATES,fill} from '../services/templates';import {useSettings} from '../context/SettingsContext';import {saveWhatsapp} from '../services/settings';import {msg} from '../services/errors';import {GENDERS} from '../services/genders';import AdminReceipt from '../components/AdminReceipt';
-import ContentStudio from '../components/ContentStudio';import ProfitTab from '../components/ProfitTab';import MailDrafts from '../components/MailDrafts';import {getCosts} from '../services/costs';import {summarize} from '../services/profit';
+import ContentStudio from '../components/ContentStudio';import ProfitTab from '../components/ProfitTab';import CustomersTab from '../components/CustomersTab';import {getCosts} from '../services/costs';import {summarize} from '../services/profit';
 const blank=()=>({name:'',brand:'',strap:'',price:'',description:'',inStock:true,featured:false,gender:'',demo:'',colors:[{name:'',images:[]}]});
 const NEXT={packaging:['out_for_delivery','Mark out for delivery'],out_for_delivery:['delivered','Mark delivered']};
-const TABS=['Overview','Watches','Orders','Profit','Customers','Mail','Content','Settings'];
+const TABS=['Overview','Watches','Orders','Profit','Customers','Content','Settings'];
 function Orders({o,act}){
  const [q,setQ]=useState('');
  const s=q.trim().replace(/^#/,'').toLowerCase();
@@ -71,16 +71,9 @@ export default function Admin(){
    <div className="panel"><h2>All watches ({w.length})</h2>{w.map(x=><div className="arow" key={x.id}><Thumb s={cover(x)}/><div className="grow"><b>{x.name}</b><p className="muted">{x.brand} · {GENDERS.find(g=>g.id===x.gender)?.label||'No category'} · {colorsOf(x).map(c=>c.name).join(', ')} · {naira(x.price)}{x.featured?' · ★ In The latest':''}</p></div>
     <a href="#" onClick={e=>{e.preventDefault();run(()=>updateWatch(x.id,{featured:!x.featured}),x.featured?'Removed from The latest':'Added to The latest')}}>{x.featured?'★ Unfeature':'☆ Feature'}</a><a href="#" onClick={e=>{e.preventDefault();edit(x)}}>Edit</a><a href="#" onClick={e=>{e.preventDefault();run(()=>updateWatch(x.id,{inStock:!x.inStock}),'Updated')}}>{x.inStock?'Mark sold out':'Restock'}</a><a href="#" onClick={e=>{e.preventDefault();window.confirm('Delete this watch?')&&run(()=>deleteWatch(x.id),'Deleted')}}>Delete</a></div>)}</div></>}
   {tab==='Orders'&&<Orders o={o} act={act}/>}
-  {tab==='Mail'&&<MailDrafts o={o} u={u} adm={adm}/>}
   {tab==='Content'&&<ContentStudio w={w}/>}
   {tab==='Profit'&&<ProfitTab w={w} o={o} costs={costs} reload={load}/>}
-  {tab==='Customers'&&<><div className="panel"><h2>Send a promotion</h2><p className="muted">Goes to {emails.length} subscribed customers. Unsubscribed customers are skipped.</p>
-   <div className="fgrid"><select aria-label="Template" value={tpl} onChange={e=>pickTpl(e.target.value,mail.watchId)}>{TEMPLATES.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select>
-   {TEMPLATES.find(t=>t.id===tpl)?.watch&&<select aria-label="Watch" value={mail.watchId} onChange={e=>pickTpl(tpl,e.target.value)}><option value="">Choose a watch…</option>{w.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>}</div>
-   <input placeholder="Subject" value={mail.subject} onChange={e=>setMail({...mail,subject:e.target.value})}/><textarea rows="8" placeholder="Your message" value={mail.message} onChange={e=>setMail({...mail,message:e.target.value})}/>
-   <p className="muted">Write {'{name}'} to insert each customer’s first name. Every email gets an unsubscribe link automatically.</p>
-   <div className="ctas left"><button className="pill" disabled={busy||!emails.length} onClick={()=>send(false)}>{busy?'Sending…':`Send to ${emails.length} customers`}</button><button className="pill ghost" disabled={busy} onClick={()=>send(true)}>Send test to me</button><button className="pill ghost" onClick={()=>navigator.clipboard.writeText(emails.join(', ')).then(()=>toast('Emails copied'))}>Copy emails</button></div></div>
-   <div className="panel"><h2>Customers ({cu.length})</h2>{cu.map(x=><div className="arow" key={x.id}><div className="grow"><b>{x.name}</b><p className="muted">{x.email}</p></div><span className={'tag '+(x.marketing===false?'':'paid')}>{x.marketing===false?'Unsubscribed':'Subscribed'}</span><span>{naira(x.credits)} credits</span><a href="#" onClick={e=>{e.preventDefault();run(()=>setMarketing(x.id,x.marketing===false),'Updated')}}>{x.marketing===false?'Add back':'Remove from promotions'}</a></div>)}</div></>}
+  {tab==='Customers'&&<CustomersTab cu={cu} u={u} o={o} adm={adm} w={w} emails={emails} mail={mail} setMail={setMail} tpl={tpl} pickTpl={pickTpl} send={send} busy={busy} run={run} toast={toast}/>}
   {tab==='Settings'&&<div className="panel"><h2>WhatsApp number</h2><p className="muted">Customers use this number for orders and support. Saving it updates the whole website.</p><input placeholder="e.g. 0803 123 4567" value={waIn} onChange={e=>setWaIn(e.target.value)}/><p className="muted">Currently: {fmtPhone(whatsapp)}</p><div className="ctas left"><button className="pill" disabled={busy} onClick={saveWa}>Save number</button></div></div>}
   {rc&&<AdminReceipt o={rc} onClose={()=>setRc(null)}/>}
  </div>;}
