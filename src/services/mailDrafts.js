@@ -59,6 +59,10 @@ export const SCENARIOS=[
    return u.filter(x=>x.email&&!adm.has(x.id)&&last[x.id]>=60).sort((a,b)=>last[b.id]-last[a.id]).map(x=>uRec(x,`Last order ${ago(last[x.id])}`))},
   subject:c=>`It's been a while, ${firstName(c.name)}`,
   body:c=>`Hi ${firstName(c.name)},\n\nIt's been a while since your last order, and we wanted to say thank you for choosing Regis.\n\nWe've added new pieces since then. Have a look at regiswatch.com and see if anything catches your eye. If you'd like help choosing, just reply to this email.\n\n${SIGN}`}];
+ // placed last so the list ends with a blank draft for anyone
+SCENARIOS.push({id:'custom',title:'Write your own',help:'A blank, friendly draft to any customer.',kind:'user',
+  who:({u,adm})=>u.filter(x=>x.email&&!adm.has(x.id)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(x=>uRec(x,x.email)),
+  subject:()=>'',body:c=>`Hi ${firstName(c.name)},\n\n\n\n${SIGN}`});
 export const waText=n=>{const d=String(n||'').replace(/\D/g,'');return d.length>=10&&d.length<=15?'+'+d:'[WhatsApp number]'};
 export const draft=(sc,rec,wa)=>({to:rec.ctx.email||'',subject:sc.subject(rec.ctx),body:sc.body(rec.ctx,waText(wa))});
 // Promo-style emails never list people who turned promo emails off.

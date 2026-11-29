@@ -8,7 +8,7 @@ const FILTERS=[['all','Everyone'],['ordered','Has ordered'],['none','No orders y
 const ms=t=>t?.toDate?t.toDate().getTime():t?.seconds?t.seconds*1000:0;
 const CMP={new:(a,b)=>ms(b.createdAt)-ms(a.createdAt),old:(a,b)=>ms(a.createdAt)-ms(b.createdAt),name:(a,b)=>(a.name||'').localeCompare(b.name||''),credits:(a,b)=>(b.credits||0)-(a.credits||0),orders:(a,b)=>b.n-a.n,spend:(a,b)=>b.spent-a.spent};
 export default function CustomersTab({cu,u,o,adm,w,emails,mail,setMail,tpl,pickTpl,send,busy,run,toast}){
- const [view,setView]=useState('people'),[q,setQ]=useState(''),[sort,setSort]=useState('new'),[flt,setFlt]=useState('all');
+ const [view,setView]=useState('people'),[q,setQ]=useState(''),[sort,setSort]=useState('new'),[flt,setFlt]=useState('all'),[target,setTarget]=useState(null);
  const rows=useMemo(()=>{const by={};for(const x of o){if(x.status==='cancelled'||!x.uid)continue;const r=by[x.uid]=by[x.uid]||{n:0,spent:0};r.n++;if(x.status==='paid')r.spent+=x.total||0}
   return cu.map(x=>({...x,n:by[x.id]?.n||0,spent:by[x.id]?.spent||0}))},[cu,o]);
  const s=q.trim().toLowerCase(),list=rows.filter(x=>(!s||(x.name||'').toLowerCase().includes(s)||(x.email||'').toLowerCase().includes(s))&&(flt==='all'||(flt==='ordered'&&x.n>0)||(flt==='none'&&x.n===0)||(flt==='unsub'&&x.marketing===false))).sort(CMP[sort]);
@@ -23,8 +23,8 @@ export default function CustomersTab({cu,u,o,adm,w,emails,mail,setMail,tpl,pickT
    {!cu.length&&<p className="muted">No customers yet.</p>}{!!cu.length&&!list.length&&<p className="muted">No customers match.</p>}
    {list.map(x=><div className="arow" key={x.id} style={{flexWrap:'wrap',gap:10}}><div className="grow" style={{minWidth:200}}><b>{x.name||'No name'}</b><p className="muted">{x.email} · joined {fmtDate(x.createdAt)}</p><p className="muted">{x.n?`${x.n} order${x.n===1?'':'s'} · ${naira(x.spent)} spent`:'No orders yet'} · {naira(x.credits)} credits</p></div>
     <span className={'tag '+(x.marketing===false?'':'paid')}>{x.marketing===false?'Unsubscribed':'Subscribed'}</span>
-    {x.email&&<a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(x.email)}`} target="_blank" rel="noreferrer">Email</a>}
+    {x.email&&<a href="#" onClick={e=>{e.preventDefault();setTarget({sid:'custom',rk:x.id,n:Date.now()});setView('email')}}>Email</a>}
     <a href="#" onClick={e=>{e.preventDefault();run(()=>setMarketing(x.id,x.marketing===false),'Updated')}}>{x.marketing===false?'Add back':'Remove from promotions'}</a></div>)}
   </div>}
-  {view==='email'&&<EmailTab o={o} u={u} adm={adm} w={w} emails={emails} mail={mail} setMail={setMail} tpl={tpl} pickTpl={pickTpl} send={send} busy={busy} toast={toast}/>}
+  {view==='email'&&<EmailTab o={o} u={u} adm={adm} w={w} emails={emails} mail={mail} setMail={setMail} tpl={tpl} pickTpl={pickTpl} send={send} busy={busy} toast={toast} target={target}/>}
  </>}
