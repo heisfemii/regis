@@ -2,6 +2,7 @@ import {init} from './_admin.js';
 // Plain-HTML version of Regis pages for crawlers (search engines, AI assistants, WhatsApp/social link previews).
 // The React site is built in the browser, and most of these crawlers do not run JavaScript, so without this they see an empty page.
 const SITE='https://regiswatch.com',IG='https://www.instagram.com/regiswatch.ng/',XH='https://x.com/Regis_watches',MAIL='inbox.regis@gmail.com';
+const OG=SITE+'/og-image.png';
 const DESC='Regis. Known brands, carefully sourced. Affordable, curated watches delivered across Nigeria.';
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const js=o=>JSON.stringify(o).replace(/</g,'\\u003c');
@@ -17,9 +18,9 @@ function page({title,desc,path,image,type='website',ld=[],body}){const url=SITE+
 const list=ws=>`<ul>${ws.map(w=>`<li><a href="/watch/${encodeURIComponent(w.id)}">${esc(w.name)}</a>${w.brand?` by ${esc(w.brand)}`:''}: ${naira(w.price)}${w.inStock===false?' (out of stock)':''}</li>`).join('')}</ul>`;
 const itemList=ws=>({'@context':'https://schema.org','@type':'ItemList',itemListElement:ws.map((w,i)=>({'@type':'ListItem',position:i+1,url:`${SITE}/watch/${encodeURIComponent(w.id)}`,name:w.name}))});
 export function buildHome(ws,wa){const top=ws.filter(w=>w.featured).slice(0,12);const f=top.length?top:ws.slice(0,12);
- return page({title:'Regis | Curated Watches',desc:DESC,path:'/',ld:[org,{'@context':'https://schema.org','@type':'WebSite',name:'Regis',url:SITE},...(f.length?[itemList(f)]:[])],
+ return page({title:'Regis | Curated Watches',desc:DESC,path:'/',image:OG,ld:[org,{'@context':'https://schema.org','@type':'WebSite',name:'Regis',url:SITE},...(f.length?[itemList(f)]:[])],
   body:`<h1>Regis: curated watches in Nigeria</h1><p>${esc(DESC)}</p>${f.length?`<h2>The latest</h2>${list(f)}`:''}<p><a href="/shop">Shop the full collection</a></p>${how(wa)}`})}
-export function buildShop(ws,wa){return page({title:'Shop all watches | Regis',desc:`Browse ${ws.length||'all'} curated watches from Regis, with prices in naira and delivery across Nigeria.`,path:'/shop',ld:[org,itemList(ws)],
+export function buildShop(ws,wa){return page({title:'Shop all watches | Regis',desc:`Browse ${ws.length||'all'} curated watches from Regis, with prices in naira and delivery across Nigeria.`,path:'/shop',image:OG,ld:[org,itemList(ws)],
  body:`<h1>All watches</h1>${list(ws)}${how(wa)}`})}
 export function buildWatch(w,wa){const im=imgs(w),colors=(w.colors||[]).map(c=>c.name).filter(Boolean),desc=[w.description||`${[w.brand,w.name].filter(Boolean).join(' ')} from Regis.`,w.strap&&`Strap: ${w.strap}.`,colors.length&&`Colours: ${colors.join(', ')}.`].filter(Boolean).join(' ');
  const ld={'@context':'https://schema.org','@type':'Product',name:w.name,description:desc,sku:w.id,...(w.brand?{brand:{'@type':'Brand',name:w.brand}}:{}),...(im.length?{image:im}:{}),
