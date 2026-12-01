@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {listWatches,addWatch,updateWatch,deleteWatch,uploadImage,colorsOf,cover} from '../services/watches';
 import {watchOrders,watchUsers,listAdminIds,confirmOrder,setStage,stageOf,cancelOrder} from '../services/orders';import {LABEL} from '../components/Tracker';import {auth} from '../services/firebase';
-import {useToast} from '../context/ToastContext';import {naira,fmtDate,normalizePhone,validPhone,fmtPhone} from '../services/config';import {TEMPLATES,fill} from '../services/templates';import {useSettings} from '../context/SettingsContext';import {saveWhatsapp} from '../services/settings';import {msg} from '../services/errors';import {GENDERS} from '../services/genders';import AdminReceipt from '../components/AdminReceipt';
+import {useToast} from '../context/ToastContext';import {naira,fmtDate,normalizePhone,validPhone,fmtPhone} from '../services/config';import {TEMPLATES,fill} from '../services/templates';import {useSettings} from '../context/SettingsContext';import {saveWhatsapp,saveSeason} from '../services/settings';import {SEASON_OPTIONS,activeSeason} from '../services/season';import {msg} from '../services/errors';import {GENDERS} from '../services/genders';import AdminReceipt from '../components/AdminReceipt';
 import ContentStudio from '../components/ContentStudio';import ProfitTab from '../components/ProfitTab';import CustomersTab from '../components/CustomersTab';import {getCosts} from '../services/costs';import {summarize} from '../services/profit';
 const blank=()=>({name:'',brand:'',strap:'',price:'',description:'',inStock:true,featured:false,gender:'',demo:'',colors:[{name:'',images:[]}]});
 const NEXT={packaging:['out_for_delivery','Mark out for delivery'],out_for_delivery:['delivered','Mark delivered']};
@@ -21,7 +21,7 @@ function OrderRow({x,act}){return <div className="orow"><div className="ohead"><
  {act&&x.status==='pending'&&<div className="ctas left"><button className="pill" disabled={act.busy} onClick={()=>window.confirm('Confirm payment received? The customer gets a thank-you email.')&&act.confirm(x)}>Confirm payment</button><button className="pill ghost" onClick={()=>act.cancel(x)}>Cancel</button></div>}
  {act&&x.status==='paid'&&<div className="ctas left">{NEXT[stageOf(x)]&&<button className="pill" onClick={()=>act.next(x)}>{NEXT[stageOf(x)][1]}</button>}<button className="pill ghost" onClick={()=>act.studio(x)}>Content receipt</button></div>}</div>}
 export default function Admin(){
- const {whatsapp,setWhatsapp}=useSettings(),toast=useToast(),[tab,setTab]=useState('Overview'),[w,setW]=useState([]),[o,setO]=useState([]),[costs,setCosts]=useState({}),[u,setU]=useState([]),[adm,setAdm]=useState([]),[f,setF]=useState(blank()),[eid,setEid]=useState(null),[busy,setBusy]=useState(false),[mail,setMail]=useState({subject:'',message:'',watchId:''}),[tpl,setTpl]=useState('blank'),[waIn,setWaIn]=useState(''),[rc,setRc]=useState(null);
+ const {whatsapp,setWhatsapp,season,setSeason}=useSettings(),toast=useToast(),[tab,setTab]=useState('Overview'),[w,setW]=useState([]),[o,setO]=useState([]),[costs,setCosts]=useState({}),[u,setU]=useState([]),[adm,setAdm]=useState([]),[f,setF]=useState(blank()),[eid,setEid]=useState(null),[busy,setBusy]=useState(false),[mail,setMail]=useState({subject:'',message:'',watchId:''}),[tpl,setTpl]=useState('blank'),[waIn,setWaIn]=useState(''),[rc,setRc]=useState(null);
  const load=()=>{listWatches().then(setW);listAdminIds().then(setAdm).catch(()=>{});getCosts().then(setCosts).catch(()=>{})};useEffect(load,[]);
  const seen=useRef(null);
  // Orders and customers update live: no refreshing needed. A toast appears when a new order comes in.
@@ -74,6 +74,9 @@ export default function Admin(){
   {tab==='Content'&&<ContentStudio w={w}/>}
   {tab==='Profit'&&<ProfitTab w={w} o={o} costs={costs} reload={load}/>}
   {tab==='Customers'&&<CustomersTab cu={cu} u={u} o={o} adm={adm} w={w} emails={emails} mail={mail} setMail={setMail} tpl={tpl} pickTpl={pickTpl} send={send} busy={busy} run={run} toast={toast}/>}
-  {tab==='Settings'&&<div className="panel"><h2>WhatsApp number</h2><p className="muted">Customers use this number for orders and support. Saving it updates the whole website.</p><input placeholder="e.g. 0803 123 4567" value={waIn} onChange={e=>setWaIn(e.target.value)}/><p className="muted">Currently: {fmtPhone(whatsapp)}</p><div className="ctas left"><button className="pill" disabled={busy} onClick={saveWa}>Save number</button></div></div>}
+  {tab==='Settings'&&<><div className="panel"><h2>WhatsApp number</h2><p className="muted">Customers use this number for orders and support. Saving it updates the whole website.</p><input placeholder="e.g. 0803 123 4567" value={waIn} onChange={e=>setWaIn(e.target.value)}/><p className="muted">Currently: {fmtPhone(whatsapp)}</p><div className="ctas left"><button className="pill" disabled={busy} onClick={saveWa}>Save number</button></div></div>
+   <div className="panel"><h2>Christmas look</h2><p className="muted">Red and gold colours, falling snow and festive lights across the website. Automatic switches it on by itself on 1 December and off after 26 December. You can turn it off at any time.</p>
+    <select aria-label="Christmas look" value={season} onChange={async e=>{const v=e.target.value;try{await saveSeason(v);setSeason(v);toast('Christmas look updated')}catch(err){toast(msg(err,'We couldn’t save that. Please try again.'))}}}>{SEASON_OPTIONS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
+    <p className="muted">Showing now: {activeSeason(season)?'Christmas look':'Normal look'}</p></div></>}
   {rc&&<AdminReceipt o={rc} onClose={()=>setRc(null)}/>}
  </div>;}

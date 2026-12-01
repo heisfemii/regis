@@ -1,3 +1,4 @@
 import {doc,getDoc,setDoc,serverTimestamp} from 'firebase/firestore';import {db} from './firebase';import {WHATSAPP_NUMBER} from './config';
-export const loadSettings=async()=>{try{const s=await getDoc(doc(db,'settings','site'));return {whatsapp:s.data()?.whatsapp||WHATSAPP_NUMBER}}catch{return {whatsapp:WHATSAPP_NUMBER}}};
+export const loadSettings=async()=>{try{const s=await getDoc(doc(db,'settings','site'));return {whatsapp:s.data()?.whatsapp||WHATSAPP_NUMBER,season:s.data()?.season||'auto'}}catch{return {whatsapp:WHATSAPP_NUMBER,season:'auto'}}};
+export const saveSeason=v=>setDoc(doc(db,'settings','site'),{season:v,updatedAt:serverTimestamp()},{merge:true});
 export const saveWhatsapp=n=>setDoc(doc(db,'settings','site'),{whatsapp:n,updatedAt:serverTimestamp()},{merge:true});

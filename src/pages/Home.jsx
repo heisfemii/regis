@@ -1,3 +1,4 @@
+import {Baubles} from '../components/Season';
 import {useEffect,useState} from 'react';import {Link} from 'react-router-dom';
 import {listWatches,cached} from '../services/watches';import {useAuth} from '../context/AuthContext';import {naira,CREDIT_RATE} from '../services/config';
 import Reveal from '../components/Reveal';import Grimoire from '../components/Grimoire';import '../fixes.css';import Split from '../components/Split';import CountUp from '../components/CountUp';import Icon from '../components/Icon';
@@ -9,7 +10,7 @@ export default function Home(){
  const latest=w.filter(x=>x.featured).slice(0,8);
  const st=n=>({'--d':n*120+'ms'});
  return <>
-  <section className="hero">
+  <section className="hero"><Baubles/>
    <h1><Split text="Known brands."/><br/><Split text="Carefully sourced." base={120}/></h1>
    <p className="sub st" style={st(4)}>Affordable. Curated. Yours.</p>
    <div className="ctas st" style={st(5)}><Link className="pill" to="/shop">Shop now</Link><a className="tlink" href="#how">How it works ›</a></div>
