@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';import {Link} from 'react-router-dom';import {listWatches,colorsOf,cover,cached} from '../services/watches';import {preload} from '../services/preload';import Loader from '../components/Loader';import {naira} from '../services/config';
+import {useEffect,useState} from 'react';import {Link} from 'react-router-dom';import {listWatches,colorsOf,cover,cached,off} from '../services/watches';import {preload} from '../services/preload';import Loader from '../components/Loader';import {naira} from '../services/config';
 import Reveal from '../components/Reveal';import Pic from '../components/Pic';import {msg} from '../services/errors';import {GENDERS} from '../services/genders';
 export default function Shop(){
  const [w,setW]=useState(cached()||[]),[brand,setBrand]=useState('All'),[who,setWho]=useState('all'),[q,setQ]=useState(''),[busy,setBusy]=useState(!cached()),[err,setErr]=useState('');
@@ -18,6 +18,6 @@ export default function Shop(){
   {err&&<div className="center"><p>{err}</p><button className="pill" onClick={load}>Try again</button></div>}
   {!busy&&!err&&!shown.length&&<p className="center">{w.length?'No watches match your search.':'New pieces landing soon.'}</p>}
   <div className="grid">{shown.map((x,i)=><Reveal key={x.id} delay={(i%4)*80}><Link to={'/watch/'+x.id} className="card">
-   <Pic w={x}/><h3>{x.name}</h3><p className="muted">{x.brand}{colorsOf(x).length>1?` · ${colorsOf(x).length} colours`:''}</p><p className="price">{naira(x.price)}</p>
+   <Pic w={x}/><h3>{x.name}</h3><p className="muted">{x.brand}{colorsOf(x).length>1?` · ${colorsOf(x).length} colours`:''}</p><p className="price">{off(x)>0&&<s className="was">{naira(x.listPrice)}</s>}{naira(x.price)}</p>
    <span className={'pill'+(x.inStock?'':' dis')}>{x.inStock?'View details':'Sold out'}</span></Link></Reveal>)}</div>
  </div></section>;}

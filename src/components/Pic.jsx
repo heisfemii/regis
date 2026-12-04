@@ -1,2 +1,2 @@
-import {cover} from '../services/watches';import Img from './Img';
-export default function Pic({w}){const s=cover(w);return <div className="im">{s?<Img src={s} alt={w.name}/>:<span aria-hidden="true">⌚</span>}</div>}
+import {cover,off} from '../services/watches';import Img from './Img';
+export default function Pic({w}){const s=cover(w),d=off(w);return <div className="im">{s?<Img src={s} alt={w.name}/>:<span aria-hidden="true">⌚</span>}{d>0&&<span className="ribbon">{d}% off</span>}</div>}

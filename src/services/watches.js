@@ -8,6 +8,9 @@ export const getWatch=async id=>{const s=await getDoc(doc(db,'watches',id));retu
 export const addWatch=w=>addDoc(collection(db,'watches'),{...w,createdAt:serverTimestamp()}).then(r=>{C=null;return r});
 export const updateWatch=(id,w)=>updateDoc(doc(db,'watches',id),w).then(r=>{C=null;return r});
 export const deleteWatch=id=>deleteDoc(doc(db,'watches',id)).then(r=>{C=null;return r});
+// Discount: `price` is always what the customer pays. `listPrice` is the original price and `discount` the % off.
+export const off=w=>{const d=Number(w?.discount)||0;return d>0&&Number(w.listPrice)>Number(w.price)?d:0};
+export const salePrice=(list,d)=>d>0?Math.round(list*(1-d/100)):list;
 export const colorsOf=w=>w.colors?.length?w.colors:[{name:w.color||'Standard',images:w.image?[w.image]:[]}];
 export const cover=w=>w.demo||colorsOf(w)[0].images?.[0]||'';
 export async function uploadImage(file){
