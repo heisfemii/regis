@@ -2,10 +2,10 @@ import {useEffect,useRef,useState} from 'react';
 import {listWatches,addWatch,updateWatch,deleteWatch,uploadImage,colorsOf,cover,off,salePrice} from '../services/watches';
 import {watchOrders,watchUsers,listAdminIds,confirmOrder,setStage,stageOf,cancelOrder} from '../services/orders';import {LABEL} from '../components/Tracker';import {auth} from '../services/firebase';
 import {useToast} from '../context/ToastContext';import {naira,fmtDate,normalizePhone,validPhone,fmtPhone} from '../services/config';import {TEMPLATES,fill} from '../services/templates';import {useSettings} from '../context/SettingsContext';import {saveWhatsapp,saveSeason} from '../services/settings';import {SEASON_OPTIONS,activeSeason} from '../services/season';import {msg} from '../services/errors';import {GENDERS} from '../services/genders';import AdminReceipt from '../components/AdminReceipt';
-import ContentStudio from '../components/ContentStudio';import ProfitTab from '../components/ProfitTab';import CustomersTab from '../components/CustomersTab';import {getCosts} from '../services/costs';import {summarize} from '../services/profit';
-const blank=()=>({name:'',brand:'',strap:'',price:'',discount:'',description:'',inStock:true,featured:false,gender:'',demo:'',colors:[{name:'',images:[]}]});
+import ContentStudio from '../components/ContentStudio';import ProfitTab from '../components/ProfitTab';import CustomersTab from '../components/CustomersTab';import {getCosts,saveCost} from '../services/costs';import DeliveryCost from '../components/DeliveryCost';import {summarize} from '../services/profit';
+const blank=()=>({name:'',brand:'',strap:'',price:'',discount:'',cost:'',description:'',inStock:true,featured:false,gender:'',demo:'',colors:[{name:'',images:[]}]});
 const NEXT={packaging:['out_for_delivery','Mark out for delivery'],out_for_delivery:['delivered','Mark delivered']};
-const TABS=['Overview','Watches','Orders','Profit','Customers','Content','Settings'];
+const TABS=['Overview','Watches','Orders','Customers','Content','Settings'];
 function Orders({o,act}){
  const [q,setQ]=useState('');
  const s=q.trim().replace(/^#/,'').toLowerCase();
@@ -19,6 +19,7 @@ const Thumb=({s})=>s?<img className="thumb" src={s} alt=""/>:<div className="thu
 function OrderRow({x,act}){return <div className="orow"><div className="ohead"><div><b>#{x.id.slice(0,8).toUpperCase()}</b> · {x.customer} <span className="muted">· {x.email} · {fmtDate(x.createdAt)}</span></div><div><b>{naira(x.total)}</b> · <span className={'tag '+x.status}>{x.status==='cancelled'?'cancelled':LABEL[stageOf(x)]}</span></div></div>
  {x.items.map((i,n)=><div className="arow" key={n}><Thumb s={i.image}/><div className="grow"><b>{i.name}</b><p className="muted">{i.brand} · {i.color} · {i.strap} · x{i.qty}</p></div><span>{naira(i.price*i.qty)}</span></div>)}
  {act&&x.status==='pending'&&<div className="ctas left"><button className="pill" disabled={act.busy} onClick={()=>window.confirm('Confirm payment received? The customer gets a thank-you email.')&&act.confirm(x)}>Confirm payment</button><button className="pill ghost" onClick={()=>act.cancel(x)}>Cancel</button></div>}
+ {act&&x.status==='paid'&&<DeliveryCost x={x} costs={act.costs} reload={act.reload} toast={act.toast}/>}
  {act&&x.status==='paid'&&<div className="ctas left">{NEXT[stageOf(x)]&&<button className="pill" onClick={()=>act.next(x)}>{NEXT[stageOf(x)][1]}</button>}<button className="pill ghost" onClick={()=>act.studio(x)}>Content receipt</button></div>}</div>}
 export default function Admin(){
  const {whatsapp,setWhatsapp,season,setSeason}=useSettings(),toast=useToast(),[tab,setTab]=useState('Overview'),[w,setW]=useState([]),[o,setO]=useState([]),[costs,setCosts]=useState({}),[u,setU]=useState([]),[adm,setAdm]=useState([]),[f,setF]=useState(blank()),[eid,setEid]=useState(null),[busy,setBusy]=useState(false),[mail,setMail]=useState({subject:'',message:'',watchId:''}),[tpl,setTpl]=useState('blank'),[waIn,setWaIn]=useState(''),[rc,setRc]=useState(null);
@@ -32,18 +33,19 @@ export default function Admin(){
  async function up(i,files){setBusy(true);try{const urls=await Promise.all([...files].map(uploadImage));setF(s=>({...s,colors:s.colors.map((c,n)=>n===i?{...c,images:[...c.images,...urls]}:c)}))}catch(e){toast(msg(e,'We couldn’t upload that photo. Check your connection or try a smaller image.'))}setBusy(false)}
  async function upDemo(file){if(!file)return;setBusy(true);try{const url=await uploadImage(file);setF(s=>({...s,demo:url}))}catch(e){toast(msg(e,'We couldn’t upload that photo. Check your connection or try a smaller image.'))}setBusy(false)}
  const reset=()=>{setF(blank());setEid(null)};
- function edit(x){setEid(x.id);setF({name:x.name||'',brand:x.brand||'',strap:x.strap||'',price:String(x.listPrice||x.price||''),discount:off(x)?String(off(x)):'',description:x.description||'',inStock:!!x.inStock,featured:!!x.featured,gender:x.gender||'',demo:x.demo||'',colors:colorsOf(x).map(c=>({name:c.name,images:[...(c.images||[])]}))});setTab('Watches');scrollTo(0,0)}
+ function edit(x){setEid(x.id);setF({name:x.name||'',brand:x.brand||'',strap:x.strap||'',price:String(x.listPrice||x.price||''),discount:off(x)?String(off(x)):'',cost:costs[x.id]?.cost!=null&&costs[x.id]?.cost!==''?String(costs[x.id].cost):'',description:x.description||'',inStock:!!x.inStock,featured:!!x.featured,gender:x.gender||'',demo:x.demo||'',colors:colorsOf(x).map(c=>({name:c.name,images:[...(c.images||[])]}))});setTab('Watches');scrollTo(0,0)}
  async function save(){
   const colors=f.colors.filter(c=>c.name.trim());
   const dp=Math.round(Number(f.discount)||0);
   if(!f.name||!f.price||!colors.length)return toast('Name, price and at least one colour are required');
   if(dp<0||dp>90)return toast('Discount must be between 0 and 90%');
+  if(f.cost!==''&&(isNaN(Number(f.cost))||Number(f.cost)<0))return toast('Enter what the watch cost you as a number');
   setBusy(true);const d={name:f.name,brand:f.brand,strap:f.strap,description:f.description,inStock:f.inStock,featured:!!f.featured,gender:f.gender||'',demo:f.demo||'',price:salePrice(Number(f.price),dp),listPrice:Number(f.price),discount:dp,colors};
-  try{eid?await updateWatch(eid,d):await addWatch(d);toast(eid?'Watch updated':'Watch added');reset();load()}catch(e){toast(msg(e,'We couldn’t save the watch. Please try again.'))}setBusy(false)}
+  try{let wid=eid;if(eid)await updateWatch(eid,d);else wid=(await addWatch(d)).id;if(f.cost!=='')await saveCost(wid,{cost:f.cost});toast(eid?'Watch updated':'Watch added');reset();load()}catch(e){toast(msg(e,'We couldn’t save the watch. Please try again.'))}setBusy(false)}
  function discountIt(x){const v=window.prompt(`Discount for ${x.name} in % (0 removes it)`,off(x)||'');if(v===null)return;const d=Math.round(Number(v));if(!(d>=0&&d<=90))return toast('Enter a discount between 0 and 90');const list=Number(x.listPrice||x.price);run(()=>updateWatch(x.id,{listPrice:list,discount:d,price:salePrice(list,d)}),d?`${d}% off applied`:'Discount removed')}
  const run=async(fn,m)=>{try{await fn();toast(m);load()}catch(e){toast(msg(e,'That didn’t work. Please try again.'))}};
  const doConfirm=async x=>{setBusy(true);try{const j=await confirmOrder(x);toast(j.emailed===false?'Payment confirmed. Email not sent: '+j.emailError:'Payment confirmed. Thank-you email sent'+(j.receipt==='text'?' (receipt as text, picture failed: '+(j.receiptError||'unknown')+')':''));load()}catch(e){toast(e.message||'Failed')}setBusy(false)};
- const act={busy,confirm:doConfirm,next:x=>run(()=>setStage(x,NEXT[stageOf(x)][0]),'Order updated'),cancel:x=>run(()=>cancelOrder(x),'Cancelled'),studio:setRc};
+ const act={busy,costs,reload:load,toast,confirm:doConfirm,next:x=>run(()=>setStage(x,NEXT[stageOf(x)][0]),'Order updated'),cancel:x=>run(()=>cancelOrder(x),'Cancelled'),studio:setRc};
  const cu=u.filter(x=>!adm.includes(x.id)),emails=cu.filter(x=>x.marketing!==false).map(x=>x.email).filter(Boolean),paid=o.filter(x=>x.status==='paid'),ps=summarize(paid,costs);
  async function send(test){
   if(!mail.subject||!mail.message)return toast('Add a subject and message');
@@ -56,10 +58,12 @@ export default function Admin(){
  return <div className="adm"><h1 className="title">Dashboard</h1>
   <div className="chips" role="tablist">{TABS.map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
   {tab==='Overview'&&<><div className="stats"><div className="stat g"><span>Profit</span><b>{naira(ps.profit)}</b></div><div className="stat"><span>Sales</span><b>{naira(ps.sales)}</b></div><div className="stat"><span>Paid orders</span><b>{paid.length}</b></div><div className="stat"><span>Awaiting payment</span><b>{o.filter(x=>x.status==='pending').length}</b></div><div className="stat"><span>Customers</span><b>{cu.length}</b></div><div className="stat"><span>Watches</span><b>{w.length}</b></div></div>
-   {ps.missing>0&&<p className="muted" style={{margin:'0 0 12px'}}>Profit leaves out {ps.missing} paid order{ps.missing===1?'':'s'} with missing watch costs. Add them in the Profit tab.</p>}
+   {ps.missing>0&&<p className="muted" style={{margin:'0 0 12px'}}>Profit leaves out {ps.missing} paid order{ps.missing===1?'':'s'} missing a watch cost or a delivery cost. Add the watch cost when you edit the watch, and the delivery cost on the order in the Orders tab.</p>}
+   <ProfitTab o={o} costs={costs}/>
    <div className="panel"><h2>Recent orders</h2>{!o.length&&<p className="muted">No orders yet.</p>}{o.slice(0,5).map(x=><OrderRow key={x.id} x={x}/>)}</div></>}
   {tab==='Watches'&&<><div className="panel"><h2>{eid?'Edit watch':'Add a watch'}</h2>
-   <div className="fgrid"><input placeholder="Name" value={f.name} onChange={set('name')}/><input placeholder="Brand" value={f.brand} onChange={set('brand')}/><input placeholder="Strap" value={f.strap} onChange={set('strap')}/><input placeholder="Price (₦)" type="number" value={f.price} onChange={set('price')}/><input placeholder="Discount % (optional)" type="number" min="0" max="90" value={f.discount} onChange={set('discount')}/></div>
+   <div className="fgrid"><input placeholder="Name" value={f.name} onChange={set('name')}/><input placeholder="Brand" value={f.brand} onChange={set('brand')}/><input placeholder="Strap" value={f.strap} onChange={set('strap')}/><input placeholder="Price (₦)" type="number" value={f.price} onChange={set('price')}/><input placeholder="Discount % (optional)" type="number" min="0" max="90" value={f.discount} onChange={set('discount')}/><input placeholder="Cost price ₦ (private)" type="number" min="0" value={f.cost} onChange={set('cost')}/></div>
+   {f.cost!==''&&Number(f.price)>0&&<p className="muted">Private: you paid {naira(Number(f.cost))}. At the selling price that leaves {naira(salePrice(Number(f.price),Math.round(Number(f.discount)||0))-Number(f.cost))} per watch before delivery, which you enter on each order.</p>}
    {Number(f.discount)>0&&Number(f.price)>0&&<p className="muted">Customers will pay {naira(salePrice(Number(f.price),Math.round(Number(f.discount))))} instead of {naira(Number(f.price))}.</p>}
    <textarea placeholder="Description" rows="3" value={f.description} onChange={set('description')}/>
    <h3>Who is it for?</h3><div className="chips" role="group" aria-label="Who is it for?">{GENDERS.map(g=><button type="button" key={g.id} className={f.gender===g.id?'on':''} aria-pressed={f.gender===g.id} onClick={()=>setF({...f,gender:f.gender===g.id?'':g.id})}>{g.label}</button>)}</div>
@@ -76,7 +80,6 @@ export default function Admin(){
     <a href="#" onClick={e=>{e.preventDefault();run(()=>updateWatch(x.id,{featured:!x.featured}),x.featured?'Removed from The latest':'Added to The latest')}}>{x.featured?'★ Unfeature':'☆ Feature'}</a><a href="#" onClick={e=>{e.preventDefault();discountIt(x)}}>{off(x)>0?'Change discount':'Discount'}</a><a href="#" onClick={e=>{e.preventDefault();edit(x)}}>Edit</a><a href="#" onClick={e=>{e.preventDefault();run(()=>updateWatch(x.id,{inStock:!x.inStock}),'Updated')}}>{x.inStock?'Mark sold out':'Restock'}</a><a href="#" onClick={e=>{e.preventDefault();window.confirm('Delete this watch?')&&run(()=>deleteWatch(x.id),'Deleted')}}>Delete</a></div>)}</div></>}
   {tab==='Orders'&&<Orders o={o} act={act}/>}
   {tab==='Content'&&<ContentStudio w={w}/>}
-  {tab==='Profit'&&<ProfitTab w={w} o={o} costs={costs} reload={load}/>}
   {tab==='Customers'&&<CustomersTab cu={cu} u={u} o={o} adm={adm} w={w} emails={emails} mail={mail} setMail={setMail} tpl={tpl} pickTpl={pickTpl} send={send} busy={busy} run={run} toast={toast}/>}
   {tab==='Settings'&&<><div className="panel"><h2>WhatsApp number</h2><p className="muted">Customers use this number for orders and support. Saving it updates the whole website.</p><input placeholder="e.g. 0803 123 4567" value={waIn} onChange={e=>setWaIn(e.target.value)}/><p className="muted">Currently: {fmtPhone(whatsapp)}</p><div className="ctas left"><button className="pill" disabled={busy} onClick={saveWa}>Save number</button></div></div>
    <div className="panel"><h2>Christmas look</h2><p className="muted">Red and gold colours, falling snow and festive lights across the website. Automatic switches it on by itself on 1 December and off after 26 December. You can turn it off at any time.</p>
