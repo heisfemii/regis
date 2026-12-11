@@ -1,6 +1,6 @@
 import {init} from './_admin.js';
 // Live sitemap at /sitemap.xml: fixed pages plus one URL per watch, read from Firestore each hour.
-const SITE='https://regiswatch.com',PAGES=[['/','1.0','weekly'],['/shop','0.9','daily'],['/terms','0.3','yearly'],['/privacy','0.3','yearly'],['/refunds','0.3','yearly']];
+const SITE='https://regiswatch.com',PAGES=[['/','1.0','weekly'],['/shop','0.9','daily'],['/terms','0.3','yearly'],['/privacy','0.3','yearly'],['/refunds','0.3','yearly'],['/about','0.5','monthly']];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 export function buildSitemap(watches=[]){
  const u=(path,p,f,d)=>` <url><loc>${esc(SITE+path)}</loc>${d?`<lastmod>${d}</lastmod>`:''}<changefreq>${f}</changefreq><priority>${p}</priority></url>`;
