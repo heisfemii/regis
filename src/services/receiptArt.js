@@ -1,5 +1,5 @@
 import {fmtDate,firstName} from './config';
-// Admin-only "content receipt": a branded 1080px poster for Instagram (feed 4:5 or story 9:16).
+// Admin-only "content receipt": a branded 1080px poster for social media (feed 4:5 or story 9:16).
 const G={bg:'#232818',lift:'#3a4226',deep:'#161a0e',olive:'#4a5232',paper:'#f5f4f0',bone:'#dcd9cf',ink:'#111',mute:'#6a6a64',sage:'#b9bfa6'};
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
 const load=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
@@ -19,7 +19,7 @@ export async function drawStudio(o,{format='feed',nameMode='first',prices=true,c
  const fit=(s,px,max,w,f)=>{x.font=`${w} ${px}px ${f},sans-serif`;while(px>22&&x.measureText(s).width>max){px-=2;x.font=`${w} ${px}px ${f},sans-serif`}let t=s;while(t.length>3&&x.measureText(t).width>max)t=t.slice(0,-1);return [t===s?s:t.trimEnd()+'…',px]};
  // background
  const g=x.createRadialGradient(W/2,H*.3,60,W/2,H*.3,H*.85);g.addColorStop(0,G.lift);g.addColorStop(.6,G.bg);g.addColorStop(1,G.deep);x.fillStyle=g;x.fillRect(0,0,W,H);
- T('REGIS',68,72,126,G.paper,400,'Anton');T('@regiswatch.ng',26,W-72,122,G.sage,500,'Inter','right');
+ T('REGIS',68,72,126,G.paper,400,'Anton');T('@regiswatch.com',26,W-72,122,G.sage,500,'Inter','right');
  // layout: strip height first, then size the dial to fit
  const stripH=562+rows.length*50+(more>0?50:0),top=format==='story'?280:150,foot=140,ov=56,SW=800,SX=(W-SW)/2;
  const D=Math.max(300,Math.min(format==='story'?800:540,H-foot-top+ov-stripH)),R=D/2,cx=W/2,cy=top+D/2,SY=top+D-ov;
@@ -56,4 +56,4 @@ export async function drawStudio(o,{format='feed',nameMode='first',prices=true,c
  return c}
 export function captionFor(o,{nameMode='first',prices=true,city=''}={}){
  const who=nameFor(o.customer,nameMode),n=(o.items||[]).length,w=n>1?`${n} watches`:(o.items?.[0]?.name||'A new piece');
- return `Another one found its wrist.\n\n${w} ${n>1?'are':'is'} now with ${who||'a new owner'}${city?` in ${city}`:''}.${prices?` ${naira(o.total)}, paid in full.`:''}\n\nThank you for trusting Regis.\n\nFind yours: @regiswatch.ng · regiswatch.com\n\n#regis #regiswatch #watchesnigeria #watchesofinstagram #nigeriawatches #watchcollector #wristcheck`}
+ return `Another one found its wrist.\n\n${w} ${n>1?'are':'is'} now with ${who||'a new owner'}${city?` in ${city}`:''}.${prices?` ${naira(o.total)}, paid in full.`:''}\n\nThank you for trusting Regis.\n\nFind yours: @regiswatch.com · regiswatch.com\n\n#regis #regiswatch #watchesnigeria #watchtok #nigeriawatches #watchcollector #wristcheck`}

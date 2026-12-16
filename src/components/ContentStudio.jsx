@@ -41,7 +41,7 @@ export default function ContentStudio({w}){
     {s.type==='sale'&&<p className="muted">Check the new price before you post. Picking a watch fills in the old price for you.</p>}
     {s.type==='testimonial'&&<p className="muted">Only use real reviews, and ask the customer first.</p>}
     {s.type==='giveaway'&&<p className="muted">Only promise a prize you will actually give, and pick the winner fairly.</p>}
-    <p className="muted">Caption{capEd&&<> · <button type="button" className="tlink" onClick={()=>{setCapEd(false);setCap(captionOf(s))}}>Reset to match the post</button></>}</p><textarea rows={7} value={cap} onChange={e=>{setCap(e.target.value);setCapEd(true)}} placeholder="Caption for Instagram"/>
+    <p className="muted">Caption{capEd&&<> · <button type="button" className="tlink" onClick={()=>{setCapEd(false);setCap(captionOf(s))}}>Reset to match the post</button></>}</p><textarea rows={7} value={cap} onChange={e=>{setCap(e.target.value);setCapEd(true)}} placeholder="Caption for TikTok"/>
     <div className="ctas left"><button className="pill" disabled={!url} onClick={save}>Save image</button><button className="pill ghost" disabled={!url} onClick={print}>Print</button><button className="pill ghost" onClick={()=>copy(cap||captionOf(s))}>Copy caption</button></div>
    </div>
    <div style={{flex:'1 1 320px',maxWidth:460}}>{url?<img src={url} alt="Preview" style={{display:'block',width:'100%',borderRadius:12}}/>:<p className="muted">Drawing…</p>}</div>

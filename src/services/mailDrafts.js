@@ -6,7 +6,7 @@ const ago=d=>d<1?'today':d<2?'yesterday':`${Math.floor(d)} days ago`;
 const short=o=>'#'+o.id.slice(0,8).toUpperCase();
 const watchOf=o=>(o.items||[]).map(i=>i.name).filter(Boolean).join(' and ')||'your watch';
 const stage=o=>o.stage||'processing';
-const SIGN='Thank you,\n[Your name]\nRegis | regiswatch.com | @regiswatch.ng';
+const SIGN='Thank you,\n[Your name]\nRegis | regiswatch.com | @regiswatch.com';
 const oRec=(o,now)=>({key:o.id,label:`${o.customer||'Customer'} · ${short(o)}`,sub:`${watchOf(o)} · ordered ${ago(age(o.createdAt,now))}`,ctx:{name:o.customer,email:o.email,watch:watchOf(o),order:short(o),total:naira(o.total)}});
 const uRec=(u,sub)=>({key:u.id,label:u.name||u.email,sub,ctx:{name:u.name,email:u.email,credits:naira(u.credits||0),marketing:u.marketing!==false}});
 export const SCENARIOS=[
@@ -37,7 +37,7 @@ export const SCENARIOS=[
  {id:'feedback',title:'Delivered, ask for feedback',help:'Orders delivered in the last 30 days.',kind:'order',
   who:({o,now})=>o.filter(x=>x.status==='paid'&&x.email&&stage(x)==='delivered'&&age(x.stageUpdatedAt||x.paidAt,now)<=30).map(x=>oRec(x,now)),
   subject:c=>`How is your ${c.watch}?`,
-  body:c=>`Hi ${firstName(c.name)},\n\nYour ${c.watch} should have reached you by now, and we hope you love it.\n\nWe'd really appreciate hearing how it's going. Just reply to this email with a few words about the watch and your experience with Regis.\n\nIf you're happy for us to share your words or a photo of the watch on our Instagram (@regiswatch.ng), please say so in your reply. We'll only share anything with your permission.\n\n${SIGN}`},
+  body:c=>`Hi ${firstName(c.name)},\n\nYour ${c.watch} should have reached you by now, and we hope you love it.\n\nWe'd really appreciate hearing how it's going. Just reply to this email with a few words about the watch and your experience with Regis.\n\nIf you're happy for us to share your words or a photo of the watch on our TikTok (@regiswatch.com), please say so in your reply. We'll only share anything with your permission.\n\n${SIGN}`},
  {id:'delay',title:'Delivery delay apology',help:'Paid orders not yet delivered after 5 days.',kind:'order',
   who:({o,now})=>o.filter(x=>x.status==='paid'&&x.email&&stage(x)!=='delivered'&&age(x.paidAt,now)>=5).map(x=>oRec(x,now)),
   subject:c=>`An update on your Regis order ${c.order}`,

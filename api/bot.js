@@ -1,7 +1,7 @@
 import {init} from './_admin.js';
 // Plain-HTML version of Regis pages for crawlers (search engines, AI assistants, WhatsApp/social link previews).
 // The React site is built in the browser, and most of these crawlers do not run JavaScript, so without this they see an empty page.
-const SITE='https://regiswatch.com',IG='https://www.instagram.com/regiswatch.ng/',XH='https://x.com/Regis_watches',MAIL='inbox.regis@gmail.com';
+const SITE='https://regiswatch.com',TT='https://www.tiktok.com/@regiswatch.com',XH='https://x.com/Regis_watches',MAIL='inbox.regis@gmail.com';
 const OG=SITE+'/og-image.png';
 const DESC='Regis. Known brands, carefully sourced. Affordable, curated watches delivered across Nigeria.';
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -11,8 +11,8 @@ const imgs=w=>[...new Set([w.demo,...(w.colors||[]).flatMap(c=>c.images||[]),w.i
 const cut=(s,n=158)=>s.length<=n?s:s.slice(0,n).replace(/\s+\S*$/,'')+'…';
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
 const nav='<nav><a href="/">Home</a> | <a href="/shop">Shop all watches</a> | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a> | <a href="/refunds">Refunds</a></nav>';
-const org={'@context':'https://schema.org','@type':'Organization',name:'Regis',url:SITE,logo:SITE+'/apple-touch-icon.png',description:DESC,email:MAIL,sameAs:[IG,XH],areaServed:{'@type':'Country',name:'Nigeria'}};
-const how=(wa)=>`<h2>How ordering works</h2><ol><li>Pick a watch and colour on regiswatch.com.</li><li>Send the order on WhatsApp and pay Regis directly${wa?` (<a href="https://wa.me/${esc(wa)}">wa.me/${esc(wa)}</a>)`:''}.</li><li>Follow packaging and delivery from your account.</li></ol><p>Email: <a href="mailto:${MAIL}">${MAIL}</a> | Instagram: <a href="${IG}">@regiswatch.ng</a></p>`;
+const org={'@context':'https://schema.org','@type':'Organization',name:'Regis',url:SITE,logo:SITE+'/apple-touch-icon.png',description:DESC,email:MAIL,sameAs:[TT,XH],areaServed:{'@type':'Country',name:'Nigeria'}};
+const how=(wa)=>`<h2>How ordering works</h2><ol><li>Pick a watch and colour on regiswatch.com.</li><li>Send the order on WhatsApp and pay Regis directly${wa?` (<a href="https://wa.me/${esc(wa)}">wa.me/${esc(wa)}</a>)`:''}.</li><li>Follow packaging and delivery from your account.</li></ol><p>Email: <a href="mailto:${MAIL}">${MAIL}</a> | TikTok: <a href="${TT}">@regiswatch.com</a></p>`;
 function page({title,desc,path,image,type='website',ld=[],body}){const url=SITE+path;
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}"><meta name="robots" content="index,follow"><meta property="og:site_name" content="Regis"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">${image?`<meta property="og:image" content="${esc(image)}">`:''}<meta name="twitter:card" content="${image?'summary_large_image':'summary'}"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">${ld.map(o=>`<script type="application/ld+json">${js(o)}</script>`).join('')}</head><body>${nav}<main>${body}</main></body></html>`}
 const list=ws=>`<ul>${ws.map(w=>`<li><a href="/watch/${encodeURIComponent(w.id)}">${esc(w.name)}</a>${w.brand?` by ${esc(w.brand)}`:''}: ${naira(w.price)}${w.inStock===false?' (out of stock)':''}</li>`).join('')}</ul>`;

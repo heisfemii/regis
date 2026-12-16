@@ -1,4 +1,4 @@
-// Admin-only Content Studio: draws branded 1080px Instagram posters (feed 4:5 or story 9:16).
+// Admin-only Content Studio: draws branded 1080px social posters (feed 4:5 or story 9:16).
 const TH={
  olive:{bg:'#232818',lift:'#3a4226',deep:'#161a0e',acc:'#b9bfa6',hi:'#f5f4f0',pop:'#4a5232',onpop:'#f5f4f0',pc:'#4a5232',paper:'#f5f4f0',ink:'#111111',mute:'#6a6a64'},
  christmas:{bg:'#10281c',lift:'#1f4a33',deep:'#08170f',acc:'#d9b765',hi:'#f7f3e8',pop:'#b3202a',onpop:'#f7f3e8',pc:'#b3202a',paper:'#f7f3e8',ink:'#14110d',mute:'#6b6558'},
@@ -22,7 +22,7 @@ export const STARTERS={
  greeting:{tag:'From all of us at Regis',headline:'Happy weekend',sub:'Thank you for being part of Regis.'},
  countdown:{tag:'Countdown',headline:'7',sub:'Days to go'},
  sale:{tag:'Price drop',sub:'While it lasts'},
- giveaway:{tag:'Giveaway',headline:'Win this watch',sub:'Follow @regiswatch.ng\nLike this post\nTag a friend'},
+ giveaway:{tag:'Giveaway',headline:'Win this watch',sub:'Follow @regiswatch.com\nLike this post\nTag a friend'},
  testimonial:{tag:'Customer love',headline:'Paste a real customer review here.',sub:'Customer name · City'},
  steps:{headline:'How to order',sub:'Pick your watch at regiswatch.com\nTap Order on WhatsApp\nConfirm payment with us\nWe deliver to your door'}};
 const num=t=>+String(t||'').replace(/[^\d.]/g,'')||0,pctOff=(a,b)=>{a=num(a);b=num(b);return a>b&&b>0?Math.round((a-b)/a*100):0};
@@ -47,7 +47,7 @@ export async function drawContent(s,mk=()=>document.createElement('canvas'),ld=l
  if(s.theme==='christmas'){let h=7;const rnd=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;x.fillStyle=P.hi;for(let i=0;i<90;i++){x.globalAlpha=.12+rnd()*.35;x.beginPath();x.arc(rnd()*W,rnd()*H,2+rnd()*5,0,7);x.fill()}x.globalAlpha=1}
  x.save();x.globalAlpha=.35;x.strokeStyle=P.acc;x.lineWidth=2;x.strokeRect(28,28,W-56,H-56);x.restore();
  const fy=H-(st?250:84),top=st?300:190,bot=fy-60;
- T('REGIS',68,72,st?226:126,P.hi,400,'Anton','left');T('@regiswatch.ng',26,W-72,st?222:122,P.acc,500,'Inter','right');
+ T('REGIS',68,72,st?226:126,P.hi,400,'Anton','left');T('@regiswatch.com',26,W-72,st?222:122,P.acc,500,'Inter','right');
  const dup=/curated watches/i.test(s.sub||'');if(!dup)T('Curated watches, delivered across Nigeria',30,W/2,fy,P.hi,500);T('regiswatch.com',26,W/2,dup?fy+10:fy+40,P.acc,600);
  const chip=(t,Y)=>{if(!t)return 0;const u=t.toUpperCase();x.font='600 26px Inter,sans-serif';const w=x.measureText(u).width+64;x.strokeStyle=P.acc;x.lineWidth=2;rr(W/2-w/2,Y,w,56,28);x.stroke();T(u,26,W/2,Y+37,P.acc,600);return 56};
  const ticks=(cx,cy,R)=>{for(let i=0;i<60;i++){const a=i/60*Math.PI*2,mj=i%5===0,r1=R-14-R*(mj?.12:.06),r2=R-14;x.strokeStyle=mj?P.hi:P.acc+'88';x.lineWidth=mj?3.5:1.6;x.lineCap='round';x.beginPath();x.moveTo(cx+Math.sin(a)*r1,cy-Math.cos(a)*r1);x.lineTo(cx+Math.sin(a)*r2,cy-Math.cos(a)*r2);x.stroke()}};
