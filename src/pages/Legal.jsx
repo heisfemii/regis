@@ -23,7 +23,7 @@ privacy:{title:'Privacy Policy',body:[
 ['What we collect','Your name and email when you create an account (including through Google sign-in), your orders and credits, and the delivery details you share with us on WhatsApp. We never see or store your password. Sign-in is handled by Google Firebase.'],
 ['Why we use it','To run your account, process and deliver orders, give you credits, answer support questions and send order updates. We may also send promotional emails, and you can opt out at any time.'],
 ['Who handles your data','We use trusted services to run the site: Google Firebase (accounts and database), Cloudinary (photos), Gmail (emails) and WhatsApp (order messages). They process data for us under their own privacy terms. We do not sell your data.'],
-['Cookies and similar storage','We only use essential browser storage to keep you signed in during your visit and to remember your cart and your choice on our notice. We do not use advertising or tracking cookies.'],
+['Cookies and similar storage','We only use essential browser storage to keep you signed in during your visit and to remember your cart and your choice on our notice. We do not use advertising or tracking cookies. To see which pages are popular, we count page views with Vercel Web Analytics. It uses no cookies, does not follow you across other websites, and does not identify you personally. We leave out private pages such as your account, receipts and review links.'],
 ['Emails and opting out','Every promotional email has an unsubscribe link. Order and account emails are not promotional and will still be sent.'],
 ['Your rights','You can ask to see, correct or delete your data by emailing {email}. We handle personal data in line with the Nigeria Data Protection Act 2023.'],
 ['How long we keep it','We keep your account and order records while your account is active, and as long as needed for our legal and accounting duties.'],
@@ -33,4 +33,4 @@ export default function Legal({doc}){
  const {whatsapp}=useSettings(),d=DOCS[doc];
  useEffect(()=>{document.title=`${d.title} | Regis`;return()=>{document.title='Regis | Curated Watches'}},[doc]);
  const f=t=>t.replace('{email}',SUPPORT_EMAIL).replace('{wa}',fmtPhone(whatsapp));
- return <div className="legal-page"><h1>{d.title}</h1><p className="muted">Last updated: 30 October 2026</p>{d.body.map(([h,t])=><section key={h}><h3>{h}</h3><p>{f(t)}</p></section>)}</div>;}
+ return <div className="legal-page"><h1>{d.title}</h1><p className="muted">Last updated: 19 December 2026</p>{d.body.map(([h,t])=><section key={h}><h3>{h}</h3><p>{f(t)}</p></section>)}</div>;}
