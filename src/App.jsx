@@ -4,6 +4,7 @@ import {Routes,Route,Link,Navigate,useLocation} from 'react-router-dom';
 import {useAuth} from './context/AuthContext';import {useCart} from './context/CartContext';
 import Home from './pages/Home';import Shop from './pages/Shop';import Watch from './pages/Watch';import NotFound from './pages/NotFound';
 import Offline from './components/Offline';import Loader from './components/Loader';import ErrorBoundary from './components/ErrorBoundary';import {listWatches,cover} from './services/watches';import {preload} from './services/preload';import {SUPPORT_EMAIL} from './services/config';import SettingsProvider,{useSettings} from './context/SettingsContext';import CookieNotice from './components/CookieNotice';import Legal from './pages/Legal';
+import {Analytics} from '@vercel/analytics/react';
 const Cart=lazy(()=>import('./pages/Cart')),Login=lazy(()=>import('./pages/Login')),Account=lazy(()=>import('./pages/Account')),Admin=lazy(()=>import('./pages/Admin')),Receipt=lazy(()=>import('./pages/Receipt')),About=lazy(()=>import('./pages/About')),Review=lazy(()=>import('./pages/Review'));
 function Shell(){
  const {whatsapp}=useSettings(),{user,isAdmin,logout,loading}=useAuth(),{count}=useCart(),{pathname,hash}=useLocation(),xmas=useSeason()==='christmas';
@@ -15,6 +16,7 @@ function Shell(){
  useEffect(()=>{listWatches().then(l=>preload(l.slice(0,8).map(x=>opt(cover(x),700)),0)).catch(()=>{})},[]);
  const out=<a href="#" onClick={e=>{e.preventDefault();logout()}}>Logout</a>;
  return <>
+  <Analytics/>
   <div className="progress" aria-hidden="true"/><Offline/><Season/>
   <div className="ann">{xmas?<>Merry Christmas from Regis · Order on WhatsApp<span className="xhide"> · Nationwide delivery</span></>:'Order on WhatsApp · Nationwide delivery · Earn credits on every order'}</div>
   <header className="top"><div className="bar"><Link to="/" className="logo">REGIS</Link>
